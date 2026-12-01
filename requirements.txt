@@ -4,7 +4,7 @@ astroid==3.3.8
 babel==2.16.0
 backports.tarfile==1.2.0
 beautifulsoup4==4.12.3
-certifi==2026.10.19
+certifi==2026.11.20
 cffi==2.0.0
 charset-normalizer==3.4.1
 click==8.1.8
