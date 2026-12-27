@@ -24,4 +24,4 @@ from .nested_env import NestedEnvExtension
 from .thms import ThmsExtension
 
 
-__version__ = "2.1.3"
+__version__ = "2.1.4"
