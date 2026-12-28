@@ -85,8 +85,11 @@ class ThmCounterProcessor(Treeprocessor):
 class ThmHeadingProcessor(Postprocessor):
 
     PATTERN = re.compile(r"{\[(.+?)\]}(?:\[(.+?)\])?(?:{(.+?)})?\n", flags=re.MULTILINE)
-    FORMAT_FOR_HTML_HYPHEN_PATTERN = re.compile(r"[ \./\u2013\u2014]", flags=re.MULTILINE)
-    FORMAT_FOR_HTML_REMOVE_PATTERN = re.compile(r"[^A-Za-z0-9-]", flags=re.MULTILINE)
+    HTML_SANIT_REPLACE_WITH_HYPH = "/_.\N{EM DASH}\N{EN DASH}"
+    HTML_SANIT_HYPH_TRANS = str.maketrans(
+        HTML_SANIT_REPLACE_WITH_HYPH, "-" * len(HTML_SANIT_REPLACE_WITH_HYPH)
+    )
+    HTML_SANIT_REMOVE_PATTERN = re.compile(r"[^A-Za-z0-9-]")
 
     def __init__(self, *args, html_id_prefix: str, html_class: str, emph_html_class: str, **kwargs):
         super().__init__(*args, **kwargs)
@@ -96,13 +99,13 @@ class ThmHeadingProcessor(Postprocessor):
         self.thm_ref_map = {}
 
     def run(self, text):
-        def format_for_html(s: str) -> str:
+        def sanitize_for_html(s: str) -> str:
             soup = BeautifulSoup(s, "html.parser") # remove any html tags
             s = soup.get_text()
-            s = s.lower()
+            s = ("-".join(s.split())).lower()
             # also remove trailing hyphens since ugly
-            s = self.FORMAT_FOR_HTML_HYPHEN_PATTERN.sub("-", s[:-1]) + s[-1]
-            s = self.FORMAT_FOR_HTML_REMOVE_PATTERN.sub("", s)
+            s = s.translate(self.HTML_SANIT_HYPH_TRANS).rstrip("-")
+            s = self.HTML_SANIT_REMOVE_PATTERN.sub("", s)
             return s
 
         new_text = ""
@@ -125,10 +128,10 @@ class ThmHeadingProcessor(Postprocessor):
             # fill in theorem name and hidden name
             if thm_name is not None:
                 emph_elem.tail = f" ({thm_name})"
-                elem.set("id", self.html_id_prefix + format_for_html(thm_name))
+                elem.set("id", self.html_id_prefix + sanitize_for_html(thm_name))
                 self.thm_ref_map[thm_name] = thm_type
             elif thm_hidden_name is not None:
-                elem.set("id", self.html_id_prefix + format_for_html(thm_hidden_name))
+                elem.set("id", self.html_id_prefix + sanitize_for_html(thm_hidden_name))
                 self.thm_ref_map[thm_hidden_name] = thm_type
             # generate theorem punct html, applying `emph` styling to it as well (even if
             # separated from main `emph` section of thm type + counter by theorem name; this is
