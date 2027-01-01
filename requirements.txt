@@ -40,7 +40,7 @@ packaging==25.0
 pathspec==0.12.1
 pexpect==4.9.0
 platformdirs==4.3.6
-pluggy==1.5.0
+pluggy==1.7.0
 ptyprocess==0.7.0
 pycparser==2.22
 Pygments==2.20.0
