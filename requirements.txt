@@ -63,7 +63,7 @@ sphinxcontrib-jquery==4.1
 sphinxcontrib-jsmath==1.0.1
 sphinxcontrib-qthelp==2.0.0
 sphinxcontrib-serializinghtml==2.0.0
-tomli==2.2.1
+tomli==2.5.0
 tomli_w==1.1.0
 tomlkit==0.13.2
 trove-classifiers==2024.10.21.16
